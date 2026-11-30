@@ -1,0 +1,25 @@
+# Shared .dockerignore for Tripora builds.
+# NOTE: both Dockerfiles are built with the repository root as build context
+# (see docker-compose.yml and render.yaml), so this single file applies to
+# both the backend and frontend images. `backend/` is excluded from the
+# frontend build and `frontend/` from the backend build via the Dockerfiles'
+# own COPY steps, but the entries below keep the context small and
+# secret-free either way.
+.git
+.github
+node_modules
+target
+.next
+out
+dist
+build
+.env
+.env.local
+.env.*.local
+*.log
+logs
+uploads
+.DS_Store
+.idea
+.vscode
+coverage
