@@ -1,0 +1,10 @@
+# Backend build context (./backend) — keep the image small and secret-free.
+.git
+target
+*.log
+.env
+.env.local
+uploads
+.DS_Store
+.idea
+.vscode
