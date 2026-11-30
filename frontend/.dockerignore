@@ -1,0 +1,13 @@
+# Frontend build context (./frontend) — keep the image small and secret-free.
+.git
+node_modules
+.next
+out
+*.log
+.env
+.env.local
+.env.*.local
+uploads
+.DS_Store
+.idea
+.vscode
