@@ -5,6 +5,7 @@ import {
   Bell,
   CalendarClock,
   ClipboardList,
+  Clock,
   Mail,
   MapPin,
   Plane,
@@ -18,7 +19,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
+const TRAIN_PHOTO_URL =
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Bengaluru_-_Ernakulam_Vande_Bharat_Express.jpg/1920px-Bengaluru_-_Ernakulam_Vande_Bharat_Express.jpg";
+
+const FLIGHT_ROUTES = [
+  { from: "DEL", fromCity: "New Delhi", to: "BOM", toCity: "Mumbai", airline: "IndiGo · 6E 2341", duration: "2h 10m · Non-stop", fare: "₹4,299" },
+  { from: "DEL", fromCity: "New Delhi", to: "BLR", toCity: "Bengaluru", airline: "Air India · AI 863", duration: "2h 50m · Non-stop", fare: "₹5,499" },
+  { from: "BOM", fromCity: "Mumbai", to: "GOI", toCity: "Goa", airline: "IndiGo · 6E 614", duration: "1h 15m · Non-stop", fare: "₹3,899" },
+  { from: "DEL", fromCity: "New Delhi", to: "JAI", toCity: "Jaipur", airline: "SpiceJet · SG 812", duration: "1h 05m · Non-stop", fare: "₹3,299" },
+  { from: "MAA", fromCity: "Chennai", to: "HYD", toCity: "Hyderabad", airline: "IndiGo · 6E 427", duration: "1h 20m · Non-stop", fare: "₹3,599" },
+  { from: "CCU", fromCity: "Kolkata", to: "DEL", toCity: "New Delhi", airline: "Vistara · UK 706", duration: "2h 25m · Non-stop", fare: "₹5,199" },
+];
+
 export default function HomePage() {
+  const today = new Date().toISOString().slice(0, 10);
+
   return (
     <div>
       {/* Trust strip — named providers and checkable claims only */}
@@ -35,11 +50,17 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* HERO — flagship: dark ink band, headline + real search widget inside */}
-      <section className="bg-ink-900 pb-12 pt-12 text-white sm:pt-16">
-        <div className="container">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-2xl">
+      {/* HERO — IRCTC-inspired: real train photo, booking panel over it */}
+      <section className="relative overflow-hidden bg-ink-900 text-white">
+        <img
+          src={TRAIN_PHOTO_URL}
+          alt="Vande Bharat Express at a station platform"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-ink-900/60" aria-hidden="true" />
+        <div className="container relative py-12 sm:py-16">
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+            <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-500">
                 Trains · Flights · Food · Live tracking
               </p>
@@ -48,24 +69,40 @@ export default function HomePage() {
                 <br />
                 Every booking.
               </h1>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-white/75">
+                Book trains and flights, track the journey live and order food
+                on the train — from one dashboard, with fares and refunds
+                shown in the open.
+              </p>
+              <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white/85">
+                <li className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-teal-500" /> Safe journeys
+                </li>
+                <li className="flex items-center gap-2">
+                  <BadgeCheck className="h-4 w-4 text-teal-500" /> Clear fares, no hidden charges
+                </li>
+                <li className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-teal-500" /> On-time updates
+                </li>
+              </ul>
             </div>
-            <p className="max-w-sm text-base leading-relaxed text-white/70">
-              Search, book and manage your whole journey from one dashboard —
-              with fares, availability and refunds shown in the open.
-            </p>
-          </div>
-          <div className="mt-10">
             <SearchWidget />
           </div>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/tracking">
+
+          <div className="mt-8 flex flex-wrap gap-2">
+            <Link href="/pnr-status">
               <span className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-medium text-white/85 hover:border-white/50">
                 Check PNR status
               </span>
             </Link>
-            <Link href="/tracking">
+            <Link href="/live-train">
               <span className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-medium text-white/85 hover:border-white/50">
                 Live train running status
+              </span>
+            </Link>
+            <Link href="/live-train">
+              <span className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-medium text-white/85 hover:border-white/50">
+                Charts / Vacancy
               </span>
             </Link>
             <Link href="/food">
@@ -74,6 +111,69 @@ export default function HomePage() {
               </span>
             </Link>
           </div>
+          <p className="mt-6 text-xs text-white/50">
+            Photo: Vande Bharat Express, Bengaluru – Ernakulam · Wikimedia Commons
+          </p>
+        </div>
+      </section>
+
+      {/* FLIGHTS — popular routes grid, visible right below the hero */}
+      <section className="border-b border-border bg-white">
+        <div className="container py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-teal-700">
+                Flights
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+                Popular flights, honest fares
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-muted">
+                Baggage, cancellation and date-change terms are shown with
+                every fare — a cheaper ticket never hides a costlier rule.
+              </p>
+            </div>
+            <Link href="/flights/search" className="text-sm font-semibold text-teal-700 hover:underline">
+              Search all flights →
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FLIGHT_ROUTES.map((r) => (
+              <Link
+                key={`${r.from}-${r.to}`}
+                href={`/flights/search?from=${r.from}&to=${r.to}&date=${today}&passengers=1&cabin=ECONOMY&tripType=ONE_WAY`}
+              >
+                <Card className="h-full transition-shadow hover:shadow-card">
+                  <CardContent className="pt-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-lg font-bold tracking-tight text-ink-900">
+                          {r.from} <ArrowRight className="inline h-4 w-4 text-teal-700" /> {r.to}
+                        </p>
+                        <p className="mt-0.5 text-sm text-muted">
+                          {r.fromCity} → {r.toCity}
+                        </p>
+                      </div>
+                      <Badge variant="demo">Demo</Badge>
+                    </div>
+                    <p className="mt-4 text-sm text-muted">{r.airline}</p>
+                    <p className="text-sm text-muted">{r.duration}</p>
+                    <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
+                      <span className="text-sm text-muted">
+                        From <span className="text-lg font-bold text-ink-900">{r.fare}</span>
+                      </span>
+                      <span className="text-sm font-semibold text-teal-700">Book →</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-muted">
+            Demo fares for illustration only — not real airline fares, no real
+            ticket is issued.
+          </p>
         </div>
       </section>
 
@@ -143,73 +243,6 @@ export default function HomePage() {
             </p>
           </CardContent>
         </Card>
-      </section>
-
-      {/* FLIGHTS — full-width centred fare table */}
-      <section className="border-y border-border bg-white">
-        <div className="container py-14">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-teal-700">
-              Flights
-            </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-              Compare fares, not just prices
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-muted">
-              One-way, round-trip and multi-city. Every fare shows baggage,
-              cancellation terms and date-change fees in the same table — so a
-              cheaper ticket never hides a costlier rule.
-            </p>
-          </div>
-
-          <Card className="mx-auto mt-8 max-w-3xl">
-            <CardContent className="pt-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <CardTitle>New Delhi → Mumbai · Non-stop</CardTitle>
-                  <CardDescription className="mt-1">
-                    2h 10m · Departure 07:00 · Terminal 3
-                  </CardDescription>
-                </div>
-                <Badge variant="demo">Demo</Badge>
-              </div>
-              <div className="mt-5 overflow-x-auto rounded-md border border-border">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-paper text-left text-muted">
-                      <th className="px-3 py-2 font-medium">Fare</th>
-                      <th className="px-3 py-2 font-medium">Baggage</th>
-                      <th className="px-3 py-2 font-medium">Cancellation</th>
-                      <th className="px-3 py-2 text-right font-medium">Price</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-t border-border">
-                      <td className="px-3 py-2 font-medium text-ink-900">Saver</td>
-                      <td className="px-3 py-2">7 kg cabin</td>
-                      <td className="px-3 py-2">Non-refundable</td>
-                      <td className="px-3 py-2 text-right font-semibold text-ink-900">₹4,299</td>
-                    </tr>
-                    <tr className="border-t border-border">
-                      <td className="px-3 py-2 font-medium text-ink-900">Flex</td>
-                      <td className="px-3 py-2">7 kg + 15 kg check-in</td>
-                      <td className="px-3 py-2">Refundable, fee applies</td>
-                      <td className="px-3 py-2 text-right font-semibold text-ink-900">₹5,899</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="mt-4 text-xs text-muted">
-                Example of demo flight data.
-              </p>
-              <Link href="/flights/search">
-                <Button className="mt-4">
-                  Search flights <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
       </section>
 
       {/* FOOD — horizontal 4-step flow with connecting line */}
@@ -315,7 +348,7 @@ export default function HomePage() {
               Example of a demo running-status view. Live positions need a
               licensed train-status provider.
             </p>
-            <Link href="/tracking">
+            <Link href="/live-train">
               <Button variant="secondary" className="mt-5">
                 Track a train <ArrowRight className="h-4 w-4" />
               </Button>
